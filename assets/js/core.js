@@ -48,11 +48,26 @@ document.body.insertAdjacentHTML('afterbegin', `
   </div>
 </header>
 <div class="mmenu" aria-hidden="true">
-  <button class="mmenu__close" aria-label="Close menu">✕</button>
-  <div class="mmenu__logo">${TD.MARK}</div>
-  <a href="index.html"><span>Home</span></a><a href="shop.html"><span>Shop all</span></a>
-  <a href="shop.html?c=tee"><span>Tees</span></a><a href="shop.html?c=hoodie"><span>Hoodies</span></a>
-  <p class="mono">Limited run · Zero restock · Shipping pan India</p>
+  <div class="mmenu__top">
+    <a href="index.html" class="mmenu__brand" aria-label="Thread Drop — home">${TD.MARK}<span class="logo-word"></span></a>
+    <button class="mmenu__close" aria-label="Close menu"><span></span><span></span></button>
+  </div>
+  <nav class="mmenu__links">
+    ${[['index.html', 'Home', page === 'home'], ['shop.html', 'Shop all', page === 'shop' && !cat], ['shop.html?c=tee', 'Tees', page === 'shop' && cat === 'tee'],
+       ['shop.html?c=hoodie', 'Hoodies', page === 'shop' && cat === 'hoodie'], ['index.html#lookbook', 'Lookbook', false]].map(([h, l, on], i) =>
+      `<a href="${h}" class="mmenu__link ${on ? 'is-active' : ''}"><i class="mono">0${i + 1}</i><span>${l}</span><b>↗</b></a>`).join('')}
+  </nav>
+  <div class="mmenu__feat">
+    <p class="mono">New this drop</p>
+    <div class="mmenu__cards">
+      ${['rise-from-the-ashes', 'black-hoodie-logo'].map(h => TD.get(h)).filter(Boolean).map(p =>
+        `<a href="${TD.url(p)}" class="mmenu__card"><img src="${TD.img(p.imgs[0])}" alt="" loading="lazy"><span><b>${p.t}</b><em class="mono">${TD.money(p.price)}</em></span></a>`).join('')}
+    </div>
+  </div>
+  <div class="mmenu__foot">
+    <button class="mmenu__bag" data-open-cart><span>Your bag</span><span class="mono"><span class="cart__n">0</span> items →</span></button>
+    <p class="mono">Limited run · Zero restock · Shipping pan India</p>
+  </div>
 </div>
 <aside class="cart" aria-label="Shopping bag">
   <div class="cart__veil" data-close-cart></div>
@@ -372,12 +387,25 @@ addEventListener('pagehide', () => { goTl && goTl.kill(); });
    MOBILE MENU
 --------------------------------------------------------- */
 const mmenu = $('.mmenu');
-const mTl = gsap.timeline({ paused: true })
+const mTl = gsap.timeline({ paused: true, onReverseComplete: () => gsap.set(mmenu, { visibility: 'hidden' }) })
   .set(mmenu, { visibility: 'visible' })
-  .to(mmenu, { clipPath: 'inset(0 0 0% 0)', duration: .8, ease: 'expo.inOut' })
-  .from('.mmenu a span', { yPercent: 110, stagger: .06, duration: .8, ease: 'expo.out' }, '-=.35');
-$('.nav__menu').addEventListener('click', () => { TD.lock(true); mTl.play(); });
-$('.mmenu__close').addEventListener('click', () => { TD.lock(false); mTl.reverse(); });
+  .to(mmenu, { clipPath: 'inset(0 0 0% 0)', duration: .75, ease: 'expo.inOut' })
+  .from('.mmenu__top > *', { y: -20, opacity: 0, stagger: .06, duration: .6, ease: 'expo.out' }, '-=.3')
+  .from('.mmenu__link', { '--line': 0, duration: .8, stagger: .05, ease: 'expo.inOut' }, '<')
+  .from('.mmenu__link span', { yPercent: 110, duration: .8, stagger: .05, ease: 'expo.out' }, '<+.05')
+  .from('.mmenu__link i, .mmenu__link b', { opacity: 0, x: -10, duration: .5, stagger: .03 }, '<+.2')
+  .from('.mmenu__card', { y: 40, opacity: 0, stagger: .08, duration: .8, ease: 'expo.out' }, '<')
+  .from('.mmenu__feat > .mono, .mmenu__foot > *', { y: 20, opacity: 0, stagger: .06, duration: .6, ease: 'expo.out' }, '<+.1');
+const openMenu = () => { TD.lock(true); mmenu.setAttribute('aria-hidden', 'false'); mTl.timeScale(1).play(); };
+const closeMenu = () => { TD.lock(false); mmenu.setAttribute('aria-hidden', 'true'); mTl.timeScale(1.6).reverse(); };
+$('.nav__menu').addEventListener('click', openMenu);
+$('.mmenu__close').addEventListener('click', closeMenu);
+mmenu.addEventListener('click', e => {
+  if (e.target.closest('[data-open-cart]')) { closeMenu(); return; }          // bag button: menu folds away, drawer opens
+  const a = e.target.closest('a[href*="#"]');                                   // same-page anchors (Lookbook on home)
+  if (a && new URL(a.href, location.href).pathname === location.pathname) closeMenu();
+});
+addEventListener('keydown', e => { if (e.key === 'Escape' && mTl.progress() > 0 && !mTl.reversed()) closeMenu(); });
 
 /* ---------------------------------------------------------
    MAGNETIC BUTTONS

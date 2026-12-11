@@ -103,10 +103,17 @@ if (TD.firstVisit) {
 /* ---------------------------------------------------------
    REVEAL
 --------------------------------------------------------- */
-if (TD.touch) gsap.set('.reveal__frame img', { scale: 1 });
-gsap.timeline({ scrollTrigger: { trigger: '.reveal', start: 'top top', end: 'bottom bottom', scrub: TD.touch ? true : 1 } })
-  .fromTo('.reveal__frame', { clipPath: TD.touch ? 'inset(18% 14% 18% 14% round 18px)' : 'inset(22% 34% 22% 34% round 24px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'power2.inOut', duration: 1 })
-  .fromTo('.reveal__frame img', { scale: TD.touch ? 1 : 1.35 }, { scale: 1, ease: 'power2.inOut', duration: 1 }, 0)
+const revealTl = gsap.timeline({ scrollTrigger: { trigger: '.reveal', start: 'top top', end: 'bottom bottom', scrub: TD.touch ? true : 1 } });
+if (TD.touch) {
+  /* phones: clip-path is repainted on the main thread and lags behind iOS momentum scrolling (= vibration).
+     Scale the whole frame instead — a pure GPU transform that stays locked to the finger. */
+  gsap.set('.reveal__frame img', { scale: 1 });
+  revealTl.fromTo('.reveal__frame', { scale: .62 }, { scale: 1.06, ease: 'power2.inOut', duration: 1, force3D: true });
+} else {
+  revealTl.fromTo('.reveal__frame', { clipPath: 'inset(22% 34% 22% 34% round 24px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'power2.inOut', duration: 1 })
+    .fromTo('.reveal__frame img', { scale: 1.35 }, { scale: 1, ease: 'power2.inOut', duration: 1 }, 0);
+}
+revealTl
   .to('.reveal__shade', { opacity: 1, duration: .5 }, .55)
   .to('.reveal__kicker', { opacity: 1, duration: .3 }, .7)
   .to('.reveal__title span', { opacity: 1, y: 0, stagger: .08, duration: .4, ease: 'power3.out' }, .7)

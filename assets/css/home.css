@@ -252,3 +252,9 @@ main{position:relative;z-index:1}
   .hero__scroll i,.hero__live i{animation:none}
   .reveal__frame{clip-path:none}.reveal__title span,.reveal__kicker{opacity:1;transform:none}
 }
+
+/* phones: reveal is a GPU scale (see home.js); cover the full screen even when the address bar collapses */
+.is-touch .reveal__pin{height:100lvh}
+.is-touch .reveal__frame{clip-path:none;border-radius:18px;overflow:hidden;will-change:transform;backface-visibility:hidden;transform:scale(.62)}
+.is-touch .reveal__frame img{will-change:auto;transform:none}
+.is-touch .reveal__corners{bottom:calc(100lvh - 100svh + 24px)}
