@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="assets/img/logo-mark.svg">
+<title>Thread Drop</title>
+<meta name="theme-color" content="#142da6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/store.css">
+<script>
+  // resolve product name for the page-transition label before core.js runs
+  window.__p = new URLSearchParams(location.search).get('p');
+</script>
+</head>
+<body class="light" data-page="product" data-title="Thread Drop">
+<main>
+  <section class="pdp">
+    <div class="gal"></div>
+    <aside class="info">
+      <p class="info__crumb mono"><a href="index.html">Home</a> / <a class="crumb-cat" href="shop.html">Shop</a> / <span class="crumb-name"></span></p>
+      <h1 class="info__title"></h1>
+      <div class="info__price"><b class="price"></b><span class="mono">Incl. of all taxes</span></div>
+      <div class="info__stock mono"><i></i><span></span></div>
+      <p class="info__desc"></p>
+
+      <div class="opt__head mono"><span>Size — <b class="size-cur">Select</b></span><button class="open-guide mono">Size guide</button></div>
+      <div class="sizes"><span class="sizes__pill"></span></div>
+      <p class="size__msg mono">Pick a size first — then it's yours.</p>
+
+      <div class="buy">
+        <div class="qty"><button data-pq="-1" aria-label="Less">−</button><div class="qty__n"><span class="pq">1</span></div><button data-pq="1" aria-label="More">+</button></div>
+        <button class="btn-add"><span class="btn-add__bar"></span><span class="btn-add__fill"></span><span class="btn-add__t"><span>Add to bag</span></span></button>
+      </div>
+      <button class="btn btn--ghost btn-buy"><span class="btn__fill"></span><span class="btn__txt">Buy it now</span><span class="btn__arrow">→</span></button>
+
+      <div class="perks">
+        <div><b>Free shipping</b><span>On orders over Rs. 2,999</span></div>
+        <div><b>Easy exchange</b><span>Wrong size? Swap it.</span></div>
+        <div><b>COD & UPI</b><span>Pay how you like</span></div>
+      </div>
+
+      <div class="acc">
+        <div class="acc__item is-open"><button class="acc__btn">Details<i></i></button><div class="acc__body"><div class="acc__inner"><ul class="li-details"></ul><p style="margin-top:12px">Fit note: oversized cut — size down for a regular fit.</p></div></div></div>
+        <div class="acc__item"><button class="acc__btn">Material &amp; care<i></i></button><div class="acc__body"><div class="acc__inner"><ul class="li-care"></ul></div></div></div>
+        <div class="acc__item"><button class="acc__btn">Shipping &amp; exchange<i></i></button><div class="acc__body"><div class="acc__inner"><p>Ships pan India. Dispatch within 24–48 hours, delivery in 3–7 working days depending on your PIN code. Exchanges accepted on unworn pieces with tags — see the full policy on threaddrop.in.</p></div></div></div>
+      </div>
+    </aside>
+  </section>
+
+  <div class="bigname"><div class="bigname__track"></div></div>
+
+  <section class="rel">
+    <div class="rel__head"><h2>Complete <em class="serif">the look</em></h2><a href="shop.html" class="btn btn--blue"><span class="btn__fill"></span><span class="btn__txt">Shop all</span><span class="btn__arrow">↗</span></a></div>
+    <div class="rel__grid"></div>
+  </section>
+  <div data-footer></div>
+</main>
+
+<div class="sbar"><img alt=""><div class="sbar__t"><b></b><span class="mono"></span></div>
+  <button class="btn sbar__add"><span class="btn__fill"></span><span class="btn__txt">Add to bag</span></button></div>
+
+<div class="modal" aria-hidden="true">
+  <div class="modal__veil"></div>
+  <div class="modal__box">
+    <button class="modal__x" aria-label="Close">✕</button>
+    <h3>Size guide</h3>
+    <p>Oversized fit, measured flat in inches. Between sizes? Go down for regular, up for extra drop.</p>
+    <table>
+      <tr><th>Size</th><th>Chest</th><th>Length</th><th>Shoulder</th></tr>
+      <tr><td>S</td><td>42</td><td>27.5</td><td>21</td></tr>
+      <tr><td>M</td><td>44</td><td>28.5</td><td>22</td></tr>
+      <tr><td>L</td><td>46</td><td>29.5</td><td>23</td></tr>
+      <tr><td>XL</td><td>48</td><td>30.5</td><td>24</td></tr>
+      <tr><td>XXL</td><td>50</td><td>31.5</td><td>25</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="lb" aria-hidden="true"><img alt=""><button class="lb__x" aria-label="Close">✕</button><button class="lb__nav lb__nav--p" aria-label="Previous">←</button><button class="lb__nav lb__nav--n" aria-label="Next">→</button><span class="lb__n mono"></span></div>
+
+<script src="assets/vendor/gsap.min.js"></script>
+<script src="assets/vendor/ScrollTrigger.min.js"></script>
+<script src="assets/vendor/lenis.min.js"></script>
+<script src="assets/js/data.js"></script>
+<script>{ const p = TD.get(window.__p); if (!p) location.replace('shop.html'); else { document.body.dataset.title = p.t; document.title = p.t + ' — Thread Drop'; } }</script>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/product.js"></script>
+</body>
+</html>

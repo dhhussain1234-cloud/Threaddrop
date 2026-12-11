@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="assets/img/logo-mark.svg">
+<title>Shop — Thread Drop</title>
+<meta name="theme-color" content="#142da6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/store.css">
+</head>
+<body class="light" data-page="shop" data-title="The Drop">
+<main>
+  <section class="phead">
+    <p class="phead__crumb mono"><a href="index.html">Home</a> / <span class="crumb-cat">Shop all</span></p>
+    <div class="phead__row">
+      <h1><span class="split ph-title">All drops</span><sup class="ph-count">(09)</sup></h1>
+      <p class="phead__sub">Nine pieces. One run each. When a size is gone, it's gone — no restocks, no second chances.</p>
+    </div>
+    <div class="phead__strip mono"><div>
+      <span>✦ Limited run</span><span>✦ Zero restock</span><span>✦ 240 GSM cotton</span><span>✦ Shipping pan India</span><span>✦ Easy exchange</span><span>✦ COD available</span>
+      <span>✦ Limited run</span><span>✦ Zero restock</span><span>✦ 240 GSM cotton</span><span>✦ Shipping pan India</span><span>✦ Easy exchange</span><span>✦ COD available</span>
+    </div></div>
+  </section>
+
+  <div class="fbar">
+    <div class="chips mono" role="tablist">
+      <span class="chips__pill"></span>
+      <button data-f="all" class="is-on">All<sup>9</sup></button>
+      <button data-f="tee">Tees<sup>7</sup></button>
+      <button data-f="hoodie">Hoodies<sup>2</sup></button>
+    </div>
+    <div class="fbar__right">
+      <div class="sort mono">
+        <button class="sort__btn">Sort: <span class="sort__cur">Featured</span><i>↓</i></button>
+        <div class="sort__menu">
+          <button data-s="featured" class="is-on">Featured</button>
+          <button data-s="low">Price: low to high</button>
+          <button data-s="high">Price: high to low</button>
+          <button data-s="az">Name: A–Z</button>
+        </div>
+      </div>
+      <div class="dens" aria-label="Grid density">
+        <button data-c="2" aria-label="2 columns"><svg viewBox="0 0 16 16"><rect x="1" y="1" width="6" height="14" rx="1.5" fill="currentColor"/><rect x="9" y="1" width="6" height="14" rx="1.5" fill="currentColor"/></svg></button>
+        <button data-c="3" class="is-on" aria-label="3 columns"><svg viewBox="0 0 16 16"><rect x="0" y="1" width="4.5" height="14" rx="1" fill="currentColor"/><rect x="5.75" y="1" width="4.5" height="14" rx="1" fill="currentColor"/><rect x="11.5" y="1" width="4.5" height="14" rx="1" fill="currentColor"/></svg></button>
+        <button data-c="4" aria-label="4 columns"><svg viewBox="0 0 16 16"><rect x="0" y="1" width="3.25" height="14" rx="1" fill="currentColor"/><rect x="4.25" y="1" width="3.25" height="14" rx="1" fill="currentColor"/><rect x="8.5" y="1" width="3.25" height="14" rx="1" fill="currentColor"/><rect x="12.75" y="1" width="3.25" height="14" rx="1" fill="currentColor"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <section class="grid" data-cols="3"></section>
+  <div data-footer></div>
+</main>
+<script src="assets/vendor/gsap.min.js"></script>
+<script src="assets/vendor/ScrollTrigger.min.js"></script>
+<script src="assets/vendor/Flip.min.js"></script>
+<script src="assets/vendor/lenis.min.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/shop.js"></script>
+</body>
+</html>
