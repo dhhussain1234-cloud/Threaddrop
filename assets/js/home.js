@@ -7,9 +7,8 @@ const products = TD.products;
 
 /* ---------- product rail markup ---------- */
 const track = $('.rail__track');
-track.innerHTML = products.map((p, i) => TD.card(p, i)
-  .replace('<div class="pc__media">', `<span class="rail__idx">${String(i + 1).padStart(2, '0')}</span><div class="pc__media">`)).join('') + `
-  <a class="rail__end" href="shop.html" data-cursor="Shop">
+track.innerHTML = products.map((p, i) => TD.card(p, i, { lead: `<span class="rail__idx">${TD.pad(i + 1)}</span>` })).join('') + `
+  <a class="rail__end" href="shop.html">
     <span class="mono">Shop all →</span><h3>Every<br>piece.<br>Once.</h3>
   </a>`;
 
@@ -17,7 +16,7 @@ track.innerHTML = products.map((p, i) => TD.card(p, i)
 $$('.split').forEach(TD.splitChars);
 
 /* ---------------------------------------------------------
-   HERO — wordmark fit, portrait, silver doodles
+   HERO — wordmark fit, three-figure crew
 --------------------------------------------------------- */
 const hero = $('.hero');
 const words = $$('.hero__words');
@@ -33,7 +32,7 @@ const fitWords = () => {
   words.forEach(w => w.style.fontSize = fs + 'px');
 };
 fitWords();
-(document.fonts ? document.fonts.ready : Promise.resolve()).then(fitWords);
+document.fonts.ready.then(fitWords);
 addEventListener('resize', fitWords);
 
 const backChars  = $$('.hw', words[0]).flatMap(TD.splitChars);
@@ -73,14 +72,14 @@ if (TD.firstVisit) {
   gsap.set('.nav', { yPercent: -200 });
   const imgReady = src => new Promise(res => { const i = new Image(); i.onload = i.onerror = res; i.src = src; });
   const ready = Promise.race([
-    Promise.all([document.fonts ? document.fonts.ready : 0, ...$$('.hero__model').map(m => imgReady(m.currentSrc || m.src)), ...products.slice(0, 4).map(p => imgReady(TD.img(p.imgs[0])))]),
+    Promise.all([document.fonts.ready, ...$$('.hero__model').map(m => imgReady(m.currentSrc || m.src)), ...products.slice(0, 4).map(p => imgReady(TD.img(p.imgs[0])))]),
     new Promise(r => setTimeout(r, 3500)),
   ]);
   const counter = { v: 0 }, countEl = $('.loader__count');
   const loadIn = gsap.timeline()
     .fromTo(['.loader__mk', '.loader__word span'], { yPercent: 110 }, { yPercent: 0, duration: 1.1, stagger: .12, ease: 'expo.out' })
     .to(counter, { v: 100, duration: TD.reduce ? .3 : 1.7, ease: 'power2.inOut', onUpdate: () => {
-      countEl.textContent = String(Math.round(counter.v)).padStart(3, '0');
+      countEl.textContent = TD.pad(Math.round(counter.v), 3);
       gsap.set('.loader__bar i', { scaleX: counter.v / 100 });
       gsap.set('.mk--fill', { clipPath: `inset(${100 - counter.v}% 0 0 0)` }); } }, 0);
   Promise.all([ready, new Promise(r => loadIn.eventCallback('onComplete', r))]).then(() => {
@@ -96,7 +95,7 @@ if (TD.firstVisit) {
       .to('.nav', { yPercent: 0, duration: 1, ease: 'expo.out' }, '-=2');
   });
 } else {
-  const l = $('.loader'); l && l.remove();
+  $('.loader')?.remove();
   TD.entered.then(heroIntro);
 }
 
@@ -107,7 +106,6 @@ const revealTl = gsap.timeline({ scrollTrigger: { trigger: '.reveal', start: 'to
 if (TD.touch) {
   /* phones: clip-path is repainted on the main thread and lags behind iOS momentum scrolling (= vibration).
      Scale the whole frame instead — a pure GPU transform that stays locked to the finger. */
-  gsap.set('.reveal__frame img', { scale: 1 });
   revealTl.fromTo('.reveal__frame', { scale: .62 }, { scale: 1.06, ease: 'power2.inOut', duration: 1, force3D: true });
 } else {
   revealTl.fromTo('.reveal__frame', { clipPath: 'inset(22% 34% 22% 34% round 24px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'power2.inOut', duration: 1 })
@@ -153,7 +151,7 @@ gsap.from('.trust li', { y: 30, opacity: 0, stagger: .08, duration: 1, ease: 'ex
     scrollTrigger: { trigger: '.rail', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 1, invalidateOnRefresh: true, anticipatePin: 1,
       onUpdate: s => {
         gsap.set('.rail__bar i', { scaleX: s.progress });
-        cur.textContent = String(Math.min(products.length, Math.floor(s.progress * products.length) + 1)).padStart(2, '0');
+        cur.textContent = TD.pad(Math.min(products.length, Math.floor(s.progress * products.length) + 1));
         railSkew(gsap.utils.clamp(-6, 6, s.getVelocity() / -350)); clearTimeout(rT); rT = setTimeout(() => railSkew(0), 140);
       } } });
   $$('.pc', track).forEach(c => {
@@ -228,7 +226,7 @@ let dropAt = nextDrop();
 const tEls = { d: $('[data-t=d]'), h: $('[data-t=h]'), m: $('[data-t=m]'), s: $('[data-t=s]') };
 const tick = () => {
   let ms = dropAt - new Date(); if (ms <= 0) { dropAt = nextDrop(); ms = dropAt - new Date(); }
-  const s = Math.floor(ms / 1000), p = v => String(v).padStart(2, '0');
+  const s = Math.floor(ms / 1000), p = TD.pad;
   tEls.d.textContent = p(Math.floor(s / 86400)); tEls.h.textContent = p(Math.floor(s / 3600) % 24);
   tEls.m.textContent = p(Math.floor(s / 60) % 60); tEls.s.textContent = p(s % 60);
 };

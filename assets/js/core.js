@@ -19,8 +19,15 @@ const params = new URLSearchParams(location.search);
    CHROME (injected once per page)
 --------------------------------------------------------- */
 TD.MARK = '<svg class="mk" viewBox="320 290 1293 1358" fill="currentColor" aria-hidden="true"><path d="M546 306 761 412 972 320 1173 417 1392 311V511H546Z"/><path d="M340 558H1593V741H1058V1262H875V1093H340V910H875V741H340Z"/><path d="M1098 910H1593V1093H1098Z"/><path d="M340 1000C340 1355 620 1628 966 1628 1312 1628 1593 1355 1593 1000V1093H1401C1345 1355 1140 1444 966 1444 792 1444 585 1355 532 1093H340Z"/></svg>';
-const navLink = (href, label, key) => `<a href="${href}" class="mono ${key ? 'is-active' : ''}">${label}</a>`;
 const cat = params.get('c');
+const LINKS = [
+  ['index.html', 'Home', page === 'home'],
+  ['shop.html', 'Shop all', page === 'shop' && !cat],
+  ['shop.html?c=tee', 'Tees', page === 'shop' && cat === 'tee'],
+  ['shop.html?c=hoodie', 'Hoodies', page === 'shop' && cat === 'hoodie'],
+  ['index.html#lookbook', 'Lookbook', false],
+];
+TD.pad = (n, len = 2) => String(n).padStart(len, '0');
 document.body.insertAdjacentHTML('afterbegin', `
 <div class="pt" aria-hidden="true">${'<div class="pt__col"></div>'.repeat(5)}<div class="pt__mark">${TD.MARK}<span>${document.body.dataset.title || 'Thread Drop'}</span></div></div>
 <div class="grain" aria-hidden="true"></div>
@@ -29,11 +36,7 @@ document.body.insertAdjacentHTML('afterbegin', `
 <header class="nav">
   <a href="index.html" class="nav__logo" aria-label="Thread Drop — home">${TD.MARK}<span class="logo-word"></span></a>
   <nav class="nav__links">
-    ${navLink('index.html', 'Home', page === 'home')}
-    ${navLink('shop.html', 'Shop all', page === 'shop' && !cat)}
-    ${navLink('shop.html?c=tee', 'Tees', page === 'shop' && cat === 'tee')}
-    ${navLink('shop.html?c=hoodie', 'Hoodies', page === 'shop' && cat === 'hoodie')}
-    ${navLink('index.html#lookbook', 'Lookbook')}
+    ${LINKS.map(([h, l, on]) => `<a href="${h}" class="mono ${on ? 'is-active' : ''}">${l}</a>`).join('\n    ')}
   </nav>
   <div class="nav__right">
     <button class="nav__bag" data-open-cart data-magnetic aria-label="Open bag">
@@ -53,8 +56,7 @@ document.body.insertAdjacentHTML('afterbegin', `
     <button class="mmenu__close" aria-label="Close menu"><span></span><span></span></button>
   </div>
   <nav class="mmenu__links">
-    ${[['index.html', 'Home', page === 'home'], ['shop.html', 'Shop all', page === 'shop' && !cat], ['shop.html?c=tee', 'Tees', page === 'shop' && cat === 'tee'],
-       ['shop.html?c=hoodie', 'Hoodies', page === 'shop' && cat === 'hoodie'], ['index.html#lookbook', 'Lookbook', false]].map(([h, l, on], i) =>
+    ${LINKS.map(([h, l, on], i) =>
       `<a href="${h}" class="mmenu__link ${on ? 'is-active' : ''}"><i class="mono">0${i + 1}</i><span>${l}</span><b>↗</b></a>`).join('')}
   </nav>
   <div class="mmenu__feat">
@@ -92,7 +94,7 @@ const footHost = $('[data-footer]');
 if (footHost) footHost.outerHTML = `
 <footer class="foot">
   <div class="foot__top">
-    <form class="foot__news" onsubmit="event.preventDefault();this.classList.add('is-done')">
+    <form class="foot__news">
       <h4>Move first.<br><span class="serif">Get the drop alert.</span></h4>
       <div class="foot__field"><input type="email" required placeholder="you@email.com" aria-label="Email"><button class="mono">Join →</button></div>
       <p class="foot__ok mono">You're on the list.</p>
@@ -105,6 +107,8 @@ if (footHost) footHost.outerHTML = `
   <div class="foot__bar mono"><span>© 2026 Thread Drop — premium unisex streetwear</span><span>Shipping pan India</span></div>
   <div class="foot__mega" aria-hidden="true">${[...'THREADDROP'].map(c => `<span>${c}</span>`).join('')}</div>
 </footer>`;
+
+$('.foot__news')?.addEventListener('submit', e => { e.preventDefault(); e.currentTarget.classList.add('is-done'); });
 
 /* ---------------------------------------------------------
    TEXT SPLIT
@@ -312,9 +316,10 @@ document.addEventListener('click', e => {
 });
 
 /* product card markup (shared by home + shop + product) */
-TD.card = (p, i) => `
-  <a class="pc" href="${TD.url(p)}" data-cursor="View" data-type="${p.type}" data-price="${p.price}" data-i="${i}">
-    <div class="pc__media">
+/* `lead` is a named option so the card stays safe as a plain map() callback (map's 3rd argument is the array) */
+TD.card = (p, i, { lead = '' } = {}) => `
+  <a class="pc" href="${TD.url(p)}" data-type="${p.type}" data-price="${p.price}" data-i="${i}">
+    ${lead}<div class="pc__media">
       ${p.tag ? `<span class="pc__tag mono ${p.soldOut.length ? 'hot' : ''}">${p.tag}</span>` : ''}
       <img class="a" src="${TD.img(p.imgs[0])}" alt="${p.t}" loading="lazy">
       <img class="b" src="${TD.img(p.imgs[1])}" alt="" loading="lazy">
@@ -374,7 +379,7 @@ document.addEventListener('click', e => {
   const url = new URL(a.href, location.href);
   if (url.origin !== location.origin) return;
   if (url.pathname === location.pathname && url.search === location.search && url.hash) {     // same-page anchor
-    const t = $(url.hash); if (t) { e.preventDefault(); TD.closeCart && drawerTl.progress() && TD.closeCart(); TD.scrollTo(t); }
+    const t = $(url.hash); if (t) { e.preventDefault(); drawerTl.progress() && TD.closeCart(); TD.scrollTo(t); }
     return;
   }
   e.preventDefault();
@@ -442,7 +447,7 @@ if (mega) {
     const w = [...mega.children].reduce((a, s) => a + s.getBoundingClientRect().width, 0);
     mega.style.fontSize = (100 * mega.clientWidth / w * .995) + 'px'; mega.style.justifyContent = '';
   };
-  fit(); (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { fit(); ScrollTrigger.refresh(); });
+  fit(); document.fonts.ready.then(() => { fit(); ScrollTrigger.refresh(); });
   addEventListener('resize', fit);
   gsap.from('.foot__mega span', { yPercent: 100, stagger: .04, ease: 'power3.out',
     scrollTrigger: { trigger: '.foot__mega', start: 'top bottom', end: 'bottom bottom', scrub: 1 } });

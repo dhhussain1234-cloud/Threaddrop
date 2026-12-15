@@ -63,7 +63,7 @@ $('.code__apply').addEventListener('click', () => {
 const req = $$('[required]', form);
 const progress = () => {
   const done = req.filter(f => f.checkValidity()).length / req.length;
-  gsap.to('.steps i:nth-of-type(1) b', { scaleX: Math.min(1, done * 1.0001), duration: .6, ease: 'expo.out' });
+  gsap.to('.steps i:nth-of-type(1) b', { scaleX: done, duration: .6, ease: 'expo.out' });
   $('.st2').classList.toggle('is-on', done > 0);
 };
 form.addEventListener('input', e => { e.target.closest('.field')?.classList.remove('is-bad'); progress(); });

@@ -20,7 +20,7 @@ $('.li-details').innerHTML = TD.details(p).map(d => `<li>${d}</li>`).join('');
 $('.li-care').innerHTML = TD.care.map(d => `<li>${d}</li>`).join('');
 
 const gal = $('.gal');
-gal.innerHTML = p.imgs.map((im, i) => `<figure class="gal__item" data-i="${i}"><img src="${TD.img(im)}" alt="${p.t} — view ${i + 1}" ${i > 1 ? 'loading="lazy"' : ''}><span class="gal__n mono">${String(i + 1).padStart(2, '0')} / ${String(p.imgs.length).padStart(2, '0')}</span></figure>`).join('');
+gal.innerHTML = p.imgs.map((im, i) => `<figure class="gal__item" data-i="${i}"><img src="${TD.img(im)}" alt="${p.t} — view ${i + 1}" ${i > 1 ? 'loading="lazy"' : ''}><span class="gal__n mono">${TD.pad(i + 1)} / ${TD.pad(p.imgs.length)}</span></figure>`).join('');
 
 const sizesEl = $('.sizes');
 sizesEl.insertAdjacentHTML('beforeend', TD.SIZES.map(s => `<button data-size="${s}" ${p.soldOut.includes(s) ? 'disabled' : ''}>${s}</button>`).join(''));
@@ -59,7 +59,7 @@ const lbShow = (i, dir = 0) => {
   lbI = (i + p.imgs.length) % p.imgs.length;
   gsap.to(lbImg, { x: dir * -80, opacity: 0, duration: dir ? .25 : 0, ease: 'power2.in', onComplete: () => {
     lbImg.src = TD.img(p.imgs[lbI]);
-    $('.lb__n').textContent = `${String(lbI + 1).padStart(2, '0')} / ${String(p.imgs.length).padStart(2, '0')}`;
+    $('.lb__n').textContent = `${TD.pad(lbI + 1)} / ${TD.pad(p.imgs.length)}`;
     gsap.fromTo(lbImg, { x: dir * 80, opacity: 0 }, { x: 0, opacity: 1, duration: .6, ease: 'expo.out' });
   }});
 };
@@ -81,23 +81,26 @@ addEventListener('keydown', e => {
 /* ---------- size picker with sliding pill ---------- */
 let size = null, qty = 1;
 const pill = $('.sizes__pill');
+const pillTo = btn => {
+  const b = btn.getBoundingClientRect(), s = sizesEl.getBoundingClientRect();
+  return { x: b.left - s.left, width: b.width };
+};
 const pick = btn => {
   size = btn.dataset.size;
   $$('.sizes button').forEach(b => b.classList.toggle('is-on', b === btn));
-  const b = btn.getBoundingClientRect(), s = sizesEl.getBoundingClientRect();
   const first = pill.style.opacity !== '1';
-  gsap.to(pill, { x: b.left - s.left, width: b.width, opacity: 1, duration: first ? 0 : .6, ease: 'expo.out' });
+  gsap.to(pill, { ...pillTo(btn), opacity: 1, duration: first ? 0 : .6, ease: 'expo.out' });
   if (first) gsap.fromTo(pill, { scale: .6 }, { scale: 1, duration: .6, ease: 'back.out(2)' });
   $('.size-cur').textContent = size;
   sizesEl.classList.remove('is-err'); gsap.to('.size__msg', { height: 0, duration: .3 });
 };
 $$('.sizes button').forEach(b => b.addEventListener('click', () => pick(b)));
-addEventListener('resize', () => { const on = $('.sizes button.is-on'); if (on) { const b = on.getBoundingClientRect(), s = sizesEl.getBoundingClientRect(); gsap.set(pill, { x: b.left - s.left, width: b.width }); } });
+addEventListener('resize', () => { const on = $('.sizes button.is-on'); if (on) gsap.set(pill, pillTo(on)); });
 const needSize = () => {
   sizesEl.classList.add('is-err');
   gsap.fromTo(sizesEl, { x: -10 }, { x: 0, duration: .6, ease: 'elastic.out(1.2,.25)' });
   gsap.to('.size__msg', { height: 'auto', duration: .4, ease: 'expo.out' });
-  if (innerWidth < 900 || $('.sizes').getBoundingClientRect().top < 0) TD.scrollTo($('.opt__head'), { offset: -120 });
+  if (innerWidth < 900 || sizesEl.getBoundingClientRect().top < 0) TD.scrollTo($('.opt__head'), { offset: -120 });
 };
 
 /* ---------- qty ---------- */

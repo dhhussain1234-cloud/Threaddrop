@@ -8,7 +8,7 @@ const grid = $('.grid');
 const params = new URLSearchParams(location.search);
 
 grid.innerHTML = TD.products.map(TD.card).join('') + `
-  <a class="promo" href="shop.html?c=hoodie" data-type="promo" data-cursor="Shop">
+  <a class="promo" href="shop.html?c=hoodie" data-type="promo">
     <img src="${TD.img('q9')}" alt="">
     <span class="mono">Hoodie season</span>
     <h3>Almost<br>gone.</h3>
@@ -28,7 +28,7 @@ const title = $('.ph-title');
 const setTitle = (animate) => {
   const n = filter === 'all' ? TD.products.length : TD.products.filter(p => p.type === filter).length;
   title.textContent = labels[filter];
-  $('.ph-count').textContent = `(${String(n).padStart(2, '0')})`;
+  $('.ph-count').textContent = `(${TD.pad(n)})`;
   $('.crumb-cat').textContent = filter === 'all' ? 'Shop all' : labels[filter];
   const chars = TD.splitChars(title);
   if (animate) gsap.from(chars, { yPercent: 100, opacity: 0, rotate: 6, stagger: .03, duration: 1, ease: 'expo.out' });
@@ -113,7 +113,7 @@ $$('.dens button').forEach(b => b.addEventListener('click', () => {
 movePill($(`.chips button[data-f="${filter}"]`), true);
 if (filter !== 'all') { setTitle(false); }
 apply(false);
-document.fonts && document.fonts.ready.then(() => movePill($('.chips button.is-on'), true));
+document.fonts.ready.then(() => movePill($('.chips button.is-on'), true));
 addEventListener('resize', () => movePill($('.chips button.is-on'), true));
 
 /* entrance: cards rise in batches as you scroll */
